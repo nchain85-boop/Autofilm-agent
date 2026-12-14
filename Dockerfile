@@ -14,7 +14,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY autofilm ./autofilm
 COPY web ./web
 
-ENV AUTOFILM_RUNS_DIR=/data/runs PORT=8000
-VOLUME /data
-EXPOSE 8000
+# Hugging Face Spaces runs the container as a non-root user (uid 1000) and
+# expects the app on port 7860; /tmp is always writable.
+ENV AUTOFILM_RUNS_DIR=/tmp/autofilm-runs PORT=7860
+RUN useradd -m -u 1000 user || true
+USER 1000
+EXPOSE 7860
 CMD ["sh", "-c", "uvicorn autofilm.server:app --host 0.0.0.0 --port ${PORT}"]

@@ -1,3 +1,14 @@
+---
+title: AutoFilm Agent
+emoji: 🎬
+colorFrom: yellow
+colorTo: gray
+sdk: docker
+app_port: 7860
+pinned: false
+short_description: Automated AI film crew, from brief to reviewed film
+---
+
 # AutoFilm Agent
 
 A fully automated generative film crew. You write a one-line brief, press one button,
@@ -28,8 +39,24 @@ With Docker:
 
 ```sh
 docker build -t autofilm .
-docker run -p 8000:8000 -v autofilm-data:/data autofilm
+docker run -p 7860:7860 autofilm          # open http://127.0.0.1:7860
 ```
+
+### Deploy online (Hugging Face Spaces, free)
+
+The repo is ready to run as a Docker Space (the block at the top of this README is the
+Space config). A GitHub Action (`.github/workflows/deploy-hf.yml`) pushes every commit on
+`main` to the Space:
+
+1. On huggingface.co create a Space: SDK **Docker**, template **Blank**, hardware
+   **CPU basic (free)**.
+2. Create a Hugging Face access token with **write** permission (Settings → Access Tokens).
+3. In this GitHub repo: Settings → Secrets and variables → Actions → add the secret
+   `HF_TOKEN` (the token) and the variable `HF_SPACE` (e.g. `your-name/autofilm-agent`).
+4. Run the "Deploy to Hugging Face" workflow (Actions tab), or push to `main`.
+
+API keys for real models go in the Space's Settings → Variables and secrets
+(`OPENAI_API_KEY`, ...). Runs are stored in `/tmp`, so they disappear when the Space restarts.
 
 On macOS: `brew install ffmpeg espeak-ng`. On Ubuntu: `sudo apt install ffmpeg espeak-ng`.
 On Windows: install ffmpeg and espeak-ng and make sure both are on `PATH`.

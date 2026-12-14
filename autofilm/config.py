@@ -47,6 +47,24 @@ MODELS = {
 }
 
 
+def cpu_budget() -> int:
+    """CPUs we may really use: env override, then container quota, then affinity."""
+    if os.environ.get("AUTOFILM_WORKERS"):
+        return max(1, int(os.environ["AUTOFILM_WORKERS"]))
+    n = os.cpu_count() or 2
+    try:
+        n = len(os.sched_getaffinity(0))
+    except (AttributeError, OSError):
+        pass
+    try:   # cgroup v2 quota, e.g. "200000 100000" = 2 CPUs (Docker / Hugging Face Spaces)
+        quota, period = Path("/sys/fs/cgroup/cpu.max").read_text().split()
+        if quota != "max":
+            n = min(n, max(1, round(int(quota) / int(period))))
+    except (OSError, ValueError):
+        pass
+    return max(1, min(n, 8))
+
+
 def has_key(vendor: str) -> bool:
     env = KEY_ENV.get(vendor)
     return bool(env and os.environ.get(env))
@@ -75,7 +93,7 @@ class Settings:
     review_threshold: float = 85.0
     max_revisions: int = 1
     budget_s: float = float(os.environ.get("AUTOFILM_BUDGET_S", 600))
-    workers: int = max(1, (os.cpu_count() or 2))
+    workers: int = field(default_factory=cpu_budget)
 
     def describe(self) -> dict:
         return {"roles": self.roles, "blender": bool(self.blender),
