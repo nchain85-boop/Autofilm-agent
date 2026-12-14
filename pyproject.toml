@@ -1,0 +1,9 @@
+[project]
+name = "autofilm-agent"
+version = "0.1.0"
+description = "Fully automated generative film crew: brief to reviewed film"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

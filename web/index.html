@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoFilm · automated film crew</title>
+  <link rel="stylesheet" href="/web/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><circle cx=%228%22 cy=%228%22 r=%227%22 fill=%22%23f2c14e%22/></svg>">
+  <script type="importmap">
+    {"imports": {"three": "/web/vendor/three/three.module.min.js",
+                 "three/addons/": "/web/vendor/three/addons/"}}
+  </script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">◉</span> AutoFilm <small>brief → reviewed film, fully automated</small></div>
+  <div class="budget" id="budget" title="The whole run should finish inside 10 minutes">
+    <div class="budget-label">Run time</div>
+    <div class="budget-clock" id="clock">00:00</div>
+    <div class="budget-bar"><div id="budgetFill"></div></div>
+    <div class="budget-label">of 10:00 budget</div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <form id="briefForm" class="card">
+      <h2>Brief</h2>
+      <label>Idea
+        <textarea name="idea" rows="4" required>A lighthouse keeper finds a message in a bottle from her future self</textarea>
+      </label>
+      <div class="row">
+        <label>Genre
+          <select name="genre">
+            <option>drama</option><option selected>sci-fi</option><option>mystery</option><option>thriller</option>
+            <option>comedy</option><option>romance</option><option>fantasy</option><option>horror</option>
+          </select>
+        </label>
+        <label>Tone <input name="tone" value="hopeful"></label>
+      </div>
+      <label>Film length <span id="durLabel">2:00</span>
+        <input type="range" name="duration_s" min="30" max="600" step="10" value="120">
+      </label>
+      <div class="row">
+        <label>Aspect
+          <select name="aspect"><option>16:9</option><option>2.39:1</option></select>
+        </label>
+        <label>Seed <input name="seed" type="number" value="7"></label>
+      </div>
+      <label>Title (optional) <input name="title" placeholder="let the writer choose"></label>
+      <button type="submit" id="goBtn">▶ Generate film</button>
+    </form>
+
+    <div class="card">
+      <h2>Crew &amp; providers</h2>
+      <div id="crew"></div>
+      <p class="hint">No keys? Every role runs on its built-in offline engine. Set <code>OPENAI_API_KEY</code>,
+        <code>ANTHROPIC_API_KEY</code> or <code>GEMINI_API_KEY</code> and the matching roles switch to the real model.</p>
+    </div>
+
+    <div class="card">
+      <h2>Past runs</h2>
+      <div id="runs" class="runs"></div>
+    </div>
+  </aside>
+
+  <main>
+    <section class="pipeline" id="pipeline"></section>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="film" class="on">Final film</button>
+      <button data-tab="review">AI review</button>
+      <button data-tab="previs">White model</button>
+      <button data-tab="boards">Storyboards</button>
+      <button data-tab="shots">Shot list</button>
+      <button data-tab="script">Script</button>
+      <button data-tab="design">Cast &amp; sets</button>
+      <button data-tab="lighting">Lighting</button>
+      <button data-tab="prompts">Prompts</button>
+      <button data-tab="log">Log</button>
+    </nav>
+
+    <section class="panel" id="panel">
+      <div class="empty">
+        <h1>One button, one film.</h1>
+        <p>Write a brief and press <b>Generate film</b>. The Director runs the whole crew: script, cast, sets,
+          voices, shot list, lighting, storyboards, a Blender white-model previs, the final film and an AI review.
+          If the critic finds problems the crew can fix, the Director sends them back and re-cuts.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script type="module" src="/web/app.js"></script>
+</body>
+</html>
