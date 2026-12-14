@@ -1,14 +1,3 @@
----
-title: AutoFilm Agent
-emoji: 🎬
-colorFrom: yellow
-colorTo: gray
-sdk: docker
-app_port: 7860
-pinned: false
-short_description: Automated AI film crew, from brief to reviewed film
----
-
 # AutoFilm Agent
 
 A fully automated generative film crew. You write a one-line brief, press one button,
@@ -39,27 +28,25 @@ With Docker:
 
 ```sh
 docker build -t autofilm .
-docker run -p 7860:7860 autofilm          # open http://127.0.0.1:7860
+docker run -p 7860:7860 autofilm          # then open http://127.0.0.1:7860
 ```
 
-### Deploy online (Hugging Face Spaces, free)
+### Put it online
 
-The repo is ready to run as a Docker Space (the block at the top of this README is the
-Space config). A GitHub Action (`.github/workflows/deploy-hf.yml`) pushes every commit on
-`main` to the Space:
+**Live app, free: GitHub Codespaces.** On the repo page click **Code → Codespaces → Create
+codespace on main**. The dev container installs ffmpeg and espeak-ng and starts the server;
+the app opens in a browser tab. To share it, open the **Ports** tab, right-click port 8000
+and set **Port visibility → Public**. Personal GitHub accounts get free Codespaces hours
+each month; stop the codespace when you are done.
 
-1. On huggingface.co create a Space: SDK **Docker**, template **Blank**, hardware
-   **CPU basic (free)**.
-2. Create a Hugging Face access token with **write** permission (Settings → Access Tokens).
-3. In this GitHub repo: Settings → Secrets and variables → Actions → add the secret
-   `HF_TOKEN` (the token) and the variable `HF_SPACE` (e.g. `your-name/autofilm-agent`).
-4. Run the "Deploy to Hugging Face" workflow (Actions tab), or push to `main`.
+**Permanent showcase: GitHub Pages.** `.github/workflows/pages.yml` generates two films
+with the offline crew on every push and publishes the read-only UI (films, white model, 3D
+viewer, boards, script, review) with `python -m autofilm export site`. Enable it under
+Settings → Pages → Source: **GitHub Actions**. On a free GitHub plan Pages needs the
+repository to be public.
 
-API keys for real models go in the Space's Settings → Variables and secrets
-(`OPENAI_API_KEY`, ...). Runs are stored in `/tmp`, so they disappear when the Space restarts.
-
-On macOS: `brew install ffmpeg espeak-ng`. On Ubuntu: `sudo apt install ffmpeg espeak-ng`.
-On Windows: install ffmpeg and espeak-ng and make sure both are on `PATH`.
+**Any Docker host** (Cloud Run, Fly.io, a VPS...): the Dockerfile serves on `$PORT`
+(default 7860). Give it at least 2 CPUs and 2 GB of memory.
 
 ## The crew
 

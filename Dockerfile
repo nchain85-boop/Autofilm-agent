@@ -14,8 +14,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY autofilm ./autofilm
 COPY web ./web
 
-# Hugging Face Spaces runs the container as a non-root user (uid 1000) and
-# expects the app on port 7860; /tmp is always writable.
+# Runs as a non-root user; runs are kept in /tmp (mount a volume there to keep them).
 ENV AUTOFILM_RUNS_DIR=/tmp/autofilm-runs PORT=7860
 RUN useradd -m -u 1000 user || true
 USER 1000

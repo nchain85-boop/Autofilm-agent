@@ -23,7 +23,17 @@ def main() -> None:
     s = sub.add_parser("serve", help="start the web app")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)
+    e = sub.add_parser("export", help="export finished runs as a static site")
+    e.add_argument("out")
+    e.add_argument("--run", action="append")
     a = ap.parse_args()
+
+    if a.cmd == "export":
+        from pathlib import Path
+
+        from .export import export
+        print(export(Path(a.out), a.run))
+        return
 
     if a.cmd == "run":
         from .config import load_settings

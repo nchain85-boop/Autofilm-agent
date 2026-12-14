@@ -12,12 +12,18 @@ let source = null;
 let clockTimer = null;
 const cache = {};
 
+// Static mode (GitHub Pages showcase): no server, files exported by `python -m autofilm export`.
+const STATIC = !!window.AUTOFILM_STATIC;
+const staticPath = (path) => path === "/api/config" ? "api/config.json" : path === "/api/runs" ? "api/runs.json"
+  : path.startsWith("/api/runs/") ? `api/runs/${path.split("/")[3]}.json` : path.replace(/^\//, "");
+
 async function api(path, opts) {
-  const r = await fetch(path, opts);
+  if (STATIC && opts?.method === "POST") throw new Error("static showcase");
+  const r = await fetch(STATIC ? staticPath(path) : path, opts);
   if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
   return r.json();
 }
-const file = (p) => `/runs/${RUN_ID}/${p}`;
+const file = (p) => `${STATIC ? "" : "/"}runs/${RUN_ID}/${p}`;
 async function data(name) {
   const key = `${RUN_ID}/${name}`;
   if (!cache[key]) cache[key] = await api(file(`data/${name}.json`)).catch(() => null);
@@ -41,7 +47,12 @@ async function init() {
     [...$("#tabs").children].forEach((x) => x.classList.toggle("on", x === b));
     renderPanel();
   });
-  const hash = location.hash.slice(1);
+  if (STATIC) {
+    $("#goBtn").disabled = true;
+    $("#goBtn").textContent = "Showcase of a finished run";
+    f.querySelectorAll("input,select,textarea").forEach((x) => (x.disabled = true));
+  }
+  const hash = location.hash.slice(1) || (STATIC ? (await api("/api/runs"))[0]?.id : "");
   if (hash) open(hash);
 }
 
@@ -85,6 +96,7 @@ async function open(id) {
   $("#durLabel").textContent = fmt(+f.elements.duration_s.value);
   renderPipeline(); renderPanel(); refreshRuns(); tickClock();
   if (source) source.close();
+  if (STATIC) return;
   source = new EventSource(`/api/runs/${id}/events`);
   source.onmessage = (m) => onEvent(JSON.parse(m.data));
   source.addEventListener("end", () => { source.close(); $("#goBtn").disabled = false; tickClock(); refreshRuns(); });
@@ -271,7 +283,7 @@ async function mountViewer() {
   const stage = await data("stage");
   if (!stage || !$("#viewer")) return;
   try {
-    const { mountStage } = await import("/web/viewer.js");
+    const { mountStage } = await import("./viewer.js");
     mountStage($("#viewer"), stage);
   } catch (e) {
     $("#viewer").innerHTML = `<div class="empty">The 3D viewer could not start (WebGL unavailable?).</div>`;

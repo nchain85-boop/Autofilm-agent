@@ -1,0 +1,45 @@
+name: Showcase on GitHub Pages
+
+# Generates a film with the offline crew on every push to main and publishes
+# the read-only showcase (film, white model, 3D viewer, boards, review).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
+      - run: pip install -r requirements.txt
+      - name: Generate a film end to end
+        run: |
+          python -m autofilm run "A lighthouse keeper finds a message in a bottle from her future self" --genre sci-fi --duration 120
+          python -m autofilm run "Two estranged sisters meet in a night train carriage and must decide what to do with their late father's last letter" --genre drama --tone bittersweet --duration 120
+      - run: python -m autofilm export site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
