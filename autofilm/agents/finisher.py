@@ -118,7 +118,10 @@ class Finisher(Agent):
                            subs_for=lambda sh: subs.get(sh.id),
                            letterbox=ctx.brief.aspect == "2.39:1")
 
-        title = card([(script.title, 64, (240, 236, 225)), (script.logline[:90], 22, (170, 165, 155))], W, H)
+        tag = script.logline.split(". Based on the brief")[0]
+        if len(tag) > 90:
+            tag = tag[:88].rsplit(" ", 1)[0] + "…"
+        title = card([(script.title, 64, (240, 236, 225)), (tag, 22, (170, 165, 155))], W, H)
         tpath = ctx.path("final", "title.mp4")
         write_card(tpath, title, TITLE_S, s.fps)
         roles = ctx.settings.roles

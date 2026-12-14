@@ -39,8 +39,11 @@ def analyse(brief: Brief) -> dict:
     text = brief.idea.lower()
     genre = brief.genre.lower() if brief.genre.lower() in L.GENRE_PLACES else "drama"
     places = [k for k in L.PLACES if re.search(rf"\b{k}", text)]
-    job = next((j for j in L.JOBS if re.search(rf"\b{j}", text)), None)
-    obj = next((o for o in L.OBJECTS if re.search(rf"\b{o}", text)), None) or L.GENRE_OBJECT[genre]
+    def first(words):   # the word that appears earliest in the brief
+        hits = [(m.start(), w) for w in words for m in [re.search(rf"\b{w}", text)] if m]
+        return min(hits)[1] if hits else None
+    job = first(L.JOBS)
+    obj = first([o for o in L.OBJECTS if o != job]) or L.GENRE_OBJECT[genre]
     gender = "f" if re.search(r"\b(she|her|woman|girl|mother|sister|daughter)\b", text) else (
         "m" if re.search(r"\b(he|his|man|boy|father|brother|son)\b", text) else None)
     return {"genre": genre, "places": places, "job": job, "obj": obj, "gender": gender}
