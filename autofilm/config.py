@@ -74,6 +74,7 @@ class Settings:
     final_height: int = 720
     review_threshold: float = 85.0
     max_revisions: int = 1
+    budget_s: float = float(os.environ.get("AUTOFILM_BUDGET_S", 600))
     workers: int = max(1, (os.cpu_count() or 2))
 
     def describe(self) -> dict:
@@ -81,7 +82,7 @@ class Settings:
                 "tts_engine": self.tts_engine, "fps": self.fps,
                 "previs": f"{self.width}x{self.height}",
                 "final": f"{self.final_width}x{self.final_height}",
-                "review_threshold": self.review_threshold}
+                "review_threshold": self.review_threshold, "budget_s": self.budget_s}
 
 
 def load_settings(**overrides) -> Settings:

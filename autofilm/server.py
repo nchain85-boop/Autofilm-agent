@@ -37,7 +37,7 @@ def config():
     s = load_settings()
     return {"settings": s.describe(), "stages": [{"key": k, "title": t, "desc": d} for k, t, d in STAGES],
             "roles": {r: {"kind": m["kind"], "provider": s.roles[r], "prefer": m["prefer"]} for r, m in ROLES.items()},
-            "keys": {v: has_key(v) for v in KEY_ENV}, "models": MODELS, "budget_s": 600}
+            "keys": {v: has_key(v) for v in KEY_ENV}, "models": MODELS, "budget_s": s.budget_s}
 
 
 def _worker(run: Run):

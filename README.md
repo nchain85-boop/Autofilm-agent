@@ -87,9 +87,17 @@ cavity) and saves an editable `.blend` per scene in `runs/<id>/previs/blender/`.
 ## The 10-minute budget
 
 The assignment target is that a whole run, brief to reviewed film, finishes in under ten
-minutes. The UI shows a run clock against a 10:00 budget. In offline mode on a 4-core
-machine with no GPU, a 2-minute film takes about 1.5 minutes, and about 2.5 minutes with
-the automatic re-cut included. Rendering is parallel
+minutes. The UI shows a run clock against a 10:00 budget. Measured in offline mode on a 4-core
+machine with no GPU:
+
+| Film length | First cut | With the automatic re-cut |
+|---|---|---|
+| 2 minutes | about 1.5 min | about 2.5 min |
+| 10 minutes (158 shots) | 5 min 42 s | 8 min 30 s |
+
+The Director also watches the clock: before a re-cut it estimates the cost from this run's
+own render times, and skips the re-cut (keeping the notes) if it would overrun the budget.
+Change the budget with `AUTOFILM_BUDGET_S`. Rendering is parallel
 across CPU cores, and revisions only re-render changed shots.
 
 ## Project layout

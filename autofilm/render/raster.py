@@ -294,6 +294,10 @@ class SceneRenderer:
 
     def _background(self, img):
         W, H = img.size
+        cached = getattr(self, "_bg", None)
+        if cached is not None and cached.size == (W, H):
+            img.paste(cached)
+            return
         if self.look == "white":
             top, bot = np.array([0.80, 0.81, 0.83]), np.array([0.93, 0.93, 0.94])
         else:
@@ -301,7 +305,8 @@ class SceneRenderer:
         g = np.linspace(0, 1, H)[:, None]
         col = (top[None, :] * (1 - g) + bot[None, :] * g)
         arr = (np.repeat(col[:, None, :], W, axis=1) * 255).astype(np.uint8)
-        img.paste(Image.fromarray(arr))
+        self._bg = Image.fromarray(arr)
+        img.paste(self._bg)
 
     def _collect(self, polys, V, F, N, C, two, floor, c, fwd, right, up, focal, W, H, fog, fog_col):
         rel = V - c

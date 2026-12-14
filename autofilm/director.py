@@ -187,6 +187,16 @@ class Run:
                 # route each note to the agent responsible for it
                 cut = [f for f in fixes if f.split(":")[0] in ("split", "vary", "trim")]
                 light = [f for f in fixes if f.startswith("brighten:")]
+                # stay inside the time budget: estimate what the re-cut will cost
+                est = self._recut_estimate(shots, cut, light)
+                spent = time.time() - self.state["started"]
+                if spent + est > self.settings.budget_s:
+                    ctx.log("director", f"re-cut would take about {est:.0f}s and overrun the "
+                            f"{self.settings.budget_s / 60:.0f}-minute budget ({spent:.0f}s used); keeping v{review.version}", "warn")
+                    self._stage("revision", "skipped", summary=f"skipped: about {est:.0f}s more would overrun the "
+                                f"{self.settings.budget_s / 60:.0f}-min budget. {len(fixes)} notes kept.")
+                    rev = -1
+                    break
                 who = ([f"{len(cut)} to the cinematographer"] if cut else []) + \
                       ([f"{len(light)} to the lighting designer"] if light else [])
                 self._stage("revision", "running", summary="routing " + " and ".join(who))
@@ -221,6 +231,17 @@ class Run:
             self._write_state()
             self.emit({"type": "run", "status": "failed", "error": str(e)})
         return self.state
+
+    def _recut_estimate(self, shots: ShotList, cut: list[str], light: list[str]) -> float:
+        """Seconds a re-cut should take, from how long this run's renders took so far."""
+        st = self.state["stages"]
+        render = st["previs"].get("elapsed_s", 0) + st["finisher"].get("elapsed_s", 0)
+        lit_scenes = {f.split(":")[1] for f in light}
+        touched = len(cut) * 1.6 + sum(1 for s in shots.shots if s.scene in lit_scenes)
+        frac = min(1.0, touched / max(1, len(shots.shots)))
+        # titles, mixing and muxing do not shrink with the number of shots
+        fixed = 0.12 * st["finisher"].get("elapsed_s", 0)
+        return frac * render + fixed + st["critic"].get("elapsed_s", 0)
 
     def _shot_gate(self, script, design, shots: ShotList) -> list[str]:
         """Cheap checks before the expensive render."""

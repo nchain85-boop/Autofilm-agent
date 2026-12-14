@@ -36,7 +36,7 @@ def grade_filter(lit) -> str:
     rs, bs = round(-warm * 0.12, 3), round(warm * 0.12, 3)
     return (f"eq=contrast={con}:saturation={sat}:gamma={gam}:brightness={lift - (1 - gain) * 0.2:.3f},"
             f"colorbalance=rs={rs}:bs={bs}:rm={rs / 2}:bm={bs / 2},"
-            f"vignette=PI/5,noise=alls=5:allf=t")
+            f"vignette=PI/5,noise=alls=2:allf=t")
 
 
 def line_schedule(ctx: RunContext, script: Script, shots: ShotList, clips: list[VoiceClip],
